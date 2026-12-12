@@ -1,14 +1,18 @@
-# VisionAssistant
+# VisionAssistant · Purchase order review
 
-Confira um pedido de compras por imagem, texto ou voz. O assistente lê os itens, calcula o total em centavos e apresenta os valores para revisão antes de enviar uma tarefa. O exemplo PC-350 tem três linhas que somam **R$ 350,00**. Na segunda versão, o total impresso é R$ 365,00.
+[![Ler em português (PT-BR)](docs/readme-pt-br.svg)](README.pt-BR.md)
 
-![Pedido fictício em conferência e proposta para revisão](docs/demo.gif)
+Ask a question about an image, type the order details or dictate a request. VisionAssistant reads the line items, adds them in integer cents and lets the operator review the proposed task before anything is sent.
 
-[Vídeo com OCR e n8n locais, legendado](docs/revisao.mp4) · [Captura da demonstração](docs/tela.png) · [Preparar voz, câmera e modelos](modelos/README.md)
+Order **PC-350** contains three lines totaling **R$ 350.00**. One copy prints R$ 365.00. The sample shows where that R$ 15.00 discrepancy comes from and how a repeated confirmation still produces a single task.
 
-## Executar sem equipamentos
+![A synthetic purchase order, its calculated total and a review request awaiting approval](docs/demo.gif)
 
-No PowerShell, dentro deste repositório, use Python 3.11 ou 3.12.
+[Watch the local OCR and n8n integration](docs/revisao.mp4) · [Set up devices and models](modelos/README.md)
+
+## Try it without hardware
+
+Run the following in PowerShell from the repository root with Python 3.11 or 3.12.
 
 ~~~powershell
 python -m venv .venv
@@ -18,25 +22,27 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m vision_assistant servir --modo demo
 ~~~
 
-Abra [127.0.0.1:8140](http://127.0.0.1:8140). A página começa com o pedido divergente. Selecione **Ler pedido**, depois **Criar revisão**. Confira o valor e escolha **Confirmar envio** ou **Cancelar**. A entrega simulada devolve um código iniciado por `SIM-`. Trocar a imagem após a leitura abre outra sessão para separar os documentos. Use o seletor superior para recuperar uma conversa.
+Open [the review page](http://127.0.0.1:8140). It starts with the inconsistent order. Click **Ler pedido** to read it, then **Criar revisão** to propose a task. Check the amounts before choosing **Confirmar envio** or **Cancelar**. The simulated receiver returns an ID beginning with `SIM-`. Selecting a different image after reading starts a separate session. Use the top selector to revisit earlier conversations.
 
-Experimente também **Calculadora → Descrever** e o **PC-350 original**. A descrição de objeto, a transcrição do documento e o receptor são simulados no modo de demonstração. O cálculo, o banco de dados e as transições da proposta são executados pela aplicação.
+Try **Calculadora → Descrever** and the original PC-350 as well. Demo mode simulates scene description, OCR output and the receiver. Python runs the arithmetic, database operations and transitions between proposal states.
 
-### O que conferir no resultado
+### Verify the amounts and delivery
 
-O comando `demo` cria um banco temporário, reproduz o [roteiro](dados/exemplo/sessao.jsonl) e grava `saida/demo/historico.json` e `saida/demo/resumo.json`. Compare o resumo com a [referência](esperado/sessao.json). Duas confirmações da mesma proposta devem resultar em uma tarefa. Antes da primeira confirmação, o receptor deve estar vazio.
+The `demo` command creates a temporary database, plays the [sample script](dados/exemplo/sessao.jsonl) and writes `saida/demo/historico.json` and `saida/demo/resumo.json`. Compare the summary with the [reference](esperado/sessao.json). Expect zero deliveries before confirmation and one task after confirming the same proposal twice.
 
-| Linha | Quantidade | Valor unitário | Subtotal |
+| Item | Quantity | Unit price | Subtotal |
 |---|---:|---:|---:|
-| Caixa organizadora | 2 | R$ 80,00 | R$ 160,00 |
-| Suporte de mesa | 3 | R$ 50,00 | R$ 150,00 |
-| Cabo de dados | 2 | R$ 20,00 | R$ 40,00 |
+| Storage box | 2 | R$ 80.00 | R$ 160.00 |
+| Desk stand | 3 | R$ 50.00 | R$ 150.00 |
+| Data cable | 2 | R$ 20.00 | R$ 40.00 |
 
-Abra **Conferir ou corrigir texto**, troque o último preço por `25,00` e clique em **Recalcular pelo texto**. O novo total é R$ 360,00 e a diferença cai para R$ 5,00. A proposta pendente anterior é invalidada. Para gerar novas imagens a partir dos arquivos `.txt`, execute `.\.venv\Scripts\python.exe scripts/gerar_exemplos.py`.
+![Operator view of the document alongside the proposed amounts and destination](docs/tela.png)
 
-## Usar o n8n e o PostgreSQL
+Open **Conferir ou corrigir texto**, change the final unit price to `25,00` and click **Recalcular pelo texto**. The sum becomes R$ 360.00 and the discrepancy drops to R$ 5.00. Recalculation invalidates the previous pending proposal. Regenerate the sample images from the text files with `.\.venv\Scripts\python.exe scripts/gerar_exemplos.py`.
 
-O modo local aceita texto sem precisar de câmera ou modelos. Encerre o servidor de demonstração com Ctrl+C e, com o Docker ativo, execute os comandos abaixo.
+## Send a task to local n8n and PostgreSQL
+
+Local mode accepts typed orders without a camera or models. Stop the demo server with Ctrl+C and run these commands with Docker active.
 
 ~~~powershell
 docker compose up -d --build --wait
@@ -44,42 +50,42 @@ docker compose up -d --build --wait
 .\.venv\Scripts\python.exe -m vision_assistant servir --modo local
 ~~~
 
-O Compose cria uma instância dedicada, importa o [fluxo](workflows/revisar-pedido.json) e o publica durante a inicialização. Espere o n8n ficar saudável. A primeira execução faz migrações e pode levar vários minutos. Se necessário, verifique `docker compose ps` e `docker compose logs --tail 30 n8n`. O endpoint de produção é `http://127.0.0.1:5740/webhook/revisar-pedido`. A credencial do banco é fictícia e se destina exclusivamente a este ambiente local. O PostgreSQL fica na rede do Compose.
+Compose starts a dedicated instance, imports the [workflow](workflows/revisar-pedido.json) and publishes it during startup. Wait for n8n to become healthy. Initial migrations may take several minutes. Check `docker compose ps` and `docker compose logs --tail 30 n8n` if needed. The active webhook is `http://127.0.0.1:5740/webhook/revisar-pedido`. The database credentials are examples for local use only. PostgreSQL stays inside the Compose network.
 
-1. Cole o [texto de teste](dados/exemplo/pedido-350-divergente.txt) na área de correção e recalcule. Com OCR instalado, abra a [imagem](dados/exemplo/pedido-350-divergente.png) e use **Ler pedido**.
-2. Clique em **Criar revisão** e confira o destino n8n. Confirme para obter um código `REV-`.
-3. Em caso de falha na resposta, **Tentar novamente** conserva a mesma chave. O receptor compara o conteúdo com o registro existente e devolve o identificador original.
-4. Verifique o banco em outro terminal. Para encerrar, pare o servidor com Ctrl+C e use `docker compose down`. Os volumes persistem.
+1. Paste the [test order](dados/exemplo/pedido-350-divergente.txt) into the correction area and recalculate. If OCR is installed, open the [sample image](dados/exemplo/pedido-350-divergente.png) and select **Ler pedido**.
+2. Select **Criar revisão**, check that n8n is the destination and confirm. The receiver returns an ID beginning with `REV-`.
+3. If the response is lost, **Tentar novamente** reuses the same key. The receiver compares the payload with the saved record and returns the original identifier.
+4. Check the database from a second terminal. Stop the application with Ctrl+C and run `docker compose down`. The volumes persist.
 
 ~~~powershell
 docker compose exec -T db psql -U demo -d tarefas -c "SELECT id, acao_id, dados FROM tarefas ORDER BY id"
 ~~~
 
-## Arquitetura e limites
+## Architecture and data handling
 
 ~~~mermaid
 flowchart LR
-  Q[Pergunta ou botão] --> R{Intenção}
-  R -->|Descrever| V[Modelo de visão]
-  R -->|Ler| O[OCR ou texto]
-  O --> C[Itens e cálculo em Python]
-  C --> S[Histórico SQLite]
+  Q[Question or button] --> R{Intent}
+  R -->|Describe| V[Vision model]
+  R -->|Read| O[OCR or text]
+  O --> C[Line items and Python arithmetic]
+  C --> S[SQLite history]
   V --> S
-  R -->|Solicitar revisão| P[Proposta do pedido conferido]
+  R -->|Request review| P[Order review proposal]
   S --> P
-  P --> H{Decisão humana}
-  H -->|Confirmar| N[n8n ou receptor simulado]
-  H -->|Cancelar| S
-  N --> T[Uma tarefa por ação]
+  P --> H{Human decision}
+  H -->|Confirm| N[n8n or simulated receiver]
+  H -->|Cancel| S
+  N --> T[One task per action]
 ~~~
 
-A [API](vision_assistant/api.py) expõe a documentação interativa em [/docs](http://127.0.0.1:8140/docs). O [orquestrador](vision_assistant/orquestrador.py) separa perguntas de conteúdo visual. Só uma solicitação explícita de revisão pode propor a ação. O [leitor](vision_assistant/pedidos.py) espera `Pedido: PC-<número>`, uma linha por item no formato `Descrição 2 x 80,00` e a última linha `Total: 160,00`. Confira manualmente textos incompletos e outros formatos. Uma descrição visual pode conter erros.
+The [API](vision_assistant/api.py) provides [interactive documentation](http://127.0.0.1:8140/docs). The [router](vision_assistant/orquestrador.py) separates user requests from document content. Only an explicit review request can propose an action. The [parser](vision_assistant/pedidos.py) expects `Pedido: PC-<number>`, items such as `Descrição 2 x 80,00` and a final line such as `Total: 160,00`. Check incomplete text and other formats manually. Visual descriptions can be inaccurate.
 
-O histórico da interface fica em `local/historico.sqlite`. Imagens e áudio são processados em memória. O texto reconhecido, as mensagens e os valores persistem até a exclusão da sessão. A exclusão local preserva entregas já efetuadas no n8n e no PostgreSQL. Use dados de teste, mantenha o serviço em loopback e execute o navegador na mesma máquina.
+The web app keeps history in `local/historico.sqlite`. Images and audio are processed in memory. Recognized text, messages and amounts remain until the session is deleted. Deleting a local session preserves tasks already sent to n8n and PostgreSQL. Use test data, keep the service on loopback and run the browser on the same machine.
 
-### Verificações de integração
+## Integration checks
 
-Os dois testes opcionais exigem o idioma do [OCR](modelos/README.md) e o Compose ativo. O segundo grava uma tarefa de teste.
+The OCR test needs [Portuguese language data](modelos/README.md). The second test needs the Compose services and writes one test task.
 
 ~~~powershell
 $env:TESTAR_OCR = '1'
@@ -88,4 +94,8 @@ $env:TESTAR_N8N = '1'
 Remove-Item Env:TESTAR_OCR, Env:TESTAR_N8N
 ~~~
 
-Validação local em Windows, Python 3.12.5, CPU e navegador Edge. O Tesseract do PyMuPDF 1.26.7 reconheceu os três itens nas duas imagens sintéticas. Em uma execução, as leituras levaram 1,00 s e 0,19 s. Duas chamadas ao n8n com a mesma chave levaram 1,86 s e 1,11 s e devolveram `REV-1`. O vídeo mostra outra sessão, enviada pela interface. Esses tempos são observações locais. Câmera e microfone físicos, transcrição Whisper, síntese de voz e descrição pelo Ollama ainda precisam de validação no equipamento de uso.
+On Windows with Python 3.12.5, CPU processing and Edge, Tesseract through PyMuPDF 1.26.7 read all three lines in both synthetic images. In one run, the reads took 1.00 s and 0.19 s. Two n8n calls with one key took 1.86 s and 1.11 s and returned `REV-1` both times. The video shows a separate browser session. These timings are local observations. Physical camera and microphone input, Whisper transcription, speech synthesis and Ollama descriptions still require validation on the target machine.
+
+---
+
+[**Developer Christian Sousa**](https://christiansousa.dev)
