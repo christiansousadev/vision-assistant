@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VisionAssistant · Conferência de pedidos</title>
+  <link rel="stylesheet" href="/ui/style.css">
+  <script src="/ui/app.js" defer></script>
+</head>
+<body>
+  <header><div class="linha">
+    <strong><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 11V2h9m10 0h9v9m0 10v9h-9m-10 0H2v-9"/><circle cx="16" cy="16" r="6"/></svg> VisionAssistant</strong>
+    <span id="modo"></span>
+  </div></header>
+  <main>
+    <div class="linha titulo">
+      <h1>Conferência de pedidos</h1>
+      <div class="linha">
+        <select id="sessoes" aria-label="Histórico de sessões"></select>
+        <button id="nova">+ Nova sessão</button>
+        <button id="apagar" title="Excluir sessão">Excluir</button>
+      </div>
+    </div>
+    <p role="alert" id="erro" hidden></p>
+    <div class="colunas">
+      <section>
+        <div class="linha topo">
+          <h2>Documento</h2>
+          <select id="cena" aria-label="Escolher exemplo">
+            <option value="pedido-350-divergente">PC-350 · Com divergência</option>
+            <option value="pedido-350">PC-350 · Original</option>
+            <option value="calculadora">Calculadora</option>
+          </select>
+          <div id="local" hidden>
+            <label class="arquivo">Abrir imagem<input type="file" id="foto" accept="image/png,image/jpeg"></label>
+            <button id="camera">Capturar quadro</button>
+          </div>
+        </div>
+        <div class="previa"><img id="quadro" alt="Imagem selecionada" hidden><p id="vazio">Escolha uma imagem ou cole o texto do pedido.</p></div>
+        <details id="detalhes">
+          <summary>Conferir ou corrigir texto</summary>
+          <textarea aria-label="Texto do pedido" id="texto" rows="6" maxlength="10000" placeholder="Pedido: PC-350&#10;Caixa organizadora 2 x 80,00&#10;Total: 160,00"></textarea>
+          <button id="recalcular">Recalcular pelo texto</button>
+        </details>
+      </section>
+      <section class="conversa">
+        <div class="linha topo">
+          <h2>Assistente</h2>
+          <span id="estado" role="status">Pronto</span>
+        </div>
+        <div id="historico" aria-live="polite"></div>
+        <div id="proposta"></div>
+        <div class="atalhos">
+          <button data-p="Descreva a cena">Descrever</button>
+          <button data-p="Leia este pedido">Ler pedido</button>
+          <button data-p="Crie uma tarefa para revisar esse pedido" id="revisar">Criar revisão</button>
+        </div>
+        <form>
+          <input aria-label="Pergunta" id="pergunta" required maxlength="600" placeholder="Digite uma pergunta…">
+          <button type="submit" class="principal">Enviar</button>
+        </form>
+        <div id="audio" hidden><button id="ouvir">Gravar pergunta</button><button id="parar" hidden>Parar gravação</button><button id="falar">Ouvir resposta</button></div>
+      </section>
+    </div>
+    <footer>Histórico salvo neste computador · A imagem fica na página até a troca de sessão.</footer>
+  </main>
+</body></html>

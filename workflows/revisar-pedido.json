@@ -1,0 +1,60 @@
+{
+  "id": "VARevisaoDemo040",
+  "name": "Revisão de pedidos",
+  "active": false,
+  "nodes": [
+    {
+      "id": "Entrada",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revisar-pedido",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "VARevisaoDemo040-entrada"
+    },
+    {
+      "id": "Persistir",
+      "name": "Persistir",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://tarefas:8000/revisoes",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Persistir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,8 @@
+-r requirements.txt
+numpy>=1.26,<3
+opencv-contrib-python==4.11.0.86
+sounddevice==0.5.3
+pyttsx3==2.99
+pytesseract==0.3.13
+PyMuPDF==1.26.7
+openai-whisper>=20240930
